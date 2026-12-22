@@ -411,16 +411,6 @@ function frame(now){
     ctx.fillStyle=`rgba(255,134,180,${(a*.3).toFixed(3)})`;ctx.fill();
     ctx.strokeStyle=`rgba(255,220,235,${a.toFixed(3)})`;ctx.lineWidth=Math.max(1.5,sw*.35);ctx.stroke();
   }
-  // a 3 hidden in the bud's edge
-  const f3=t-(TC+2.05);
-  if(f3>0&&f3<1.2){
-    const a=Math.sin(Math.PI*f3/1.2)*.3,Ht=L*.7,r1=Ht*.23,r2=Ht*.27,x=W/2+L*.03,y1=waterY-L*.92+r1,y2=y1+r1+r2;
-    for(const [lw,al] of [[6,a*.25],[1.8,a]]){
-      ctx.strokeStyle=`rgba(255,225,238,${al.toFixed(3)})`;ctx.lineWidth=lw;
-      ctx.beginPath();ctx.arc(x,y1,r1,-160*D,90*D);ctx.stroke();
-      ctx.beginPath();ctx.arc(x,y2,r2,-90*D,160*D);ctx.stroke();
-    }
-  }
   // her name in Persian, on the water, while the lotus is open
   const pc=clamp((t-(TA+1.5))/1.5)*(1-clamp((t-TM)/1));
   if(pc>0){
