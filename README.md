@@ -1,7 +1,5 @@
-# Secret number
+# For Nilofar
 
-A keypad lock screen. Type the right number (default: 3, so "3" or "03" both work) and a hidden message assembles itself from glowing particles.
+A keypad lock that opens a particle typography film. Nilofar (نیلوفر) means water lily: a ball of light travels through the shapes of the letters (fall, stand, waterline, ripple, grow, peak, step forward), then the name blooms into a lotus and becomes one line about confidence.
 
-Change the number and message in the two lines marked `Change these two lines` near the top of the script in `index.html`.
-
-Note: the number and message live in the page source, so this is a fun puzzle, not real security.
+Open `index.html`, or the GitHub Pages link for this repo.
