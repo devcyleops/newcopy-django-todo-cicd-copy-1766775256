@@ -1,5 +1,6 @@
 # For Nilofar
 
-A keypad lock that opens a particle typography film. Nilofar (نیلوفر) means water lily: a ball of light travels through the shapes of the letters (fall, stand, waterline, ripple, grow, peak, step forward), then the name blooms into a lotus and becomes one line about confidence.
+A keypad lock that opens a particle typography film. Nilofar (نیلوفر) means water lily.
 
-Open `index.html`, or the GitHub Pages link for this repo.
+- **Version 2 (live, `index.html`)**: one point of light stretches into a line on the water, folds twice into an N, and each letter grows out of the one before it (I steps out, L bends, O curls, F sprouts, A opens, R ties itself). Then the name blooms into a lotus and becomes one line about confidence.
+- **Version 1 (`v1/`)**: the full name rises from the water and a ball of light travels through the letters before the bloom.
