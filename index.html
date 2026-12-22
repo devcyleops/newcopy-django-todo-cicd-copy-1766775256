@@ -59,15 +59,15 @@ button{font:inherit;color:inherit}
 #words{position:absolute;left:0;right:0;text-align:center;padding:0 16px;pointer-events:none}
 #words span{display:inline-block;opacity:0;transform:translateY(8px);filter:blur(6px);transition:opacity .9s,transform .9s,filter .9s;white-space:pre}
 #words.show span{opacity:1;transform:none;filter:none}
-#mc{margin:0;font:italic 600 clamp(30px,8.5vw,60px)/1.1 "Cormorant Garamond",Georgia,serif;color:#fff6e6;text-shadow:0 0 24px #f2c35b55}
+#mc{margin:0;white-space:nowrap;font:italic 600 clamp(26px,7.3vw,60px)/1.1 "Cormorant Garamond",Georgia,serif;color:#fff6e6;text-shadow:0 0 24px #f2c35b55}
+#ln2{margin:10px 0 0;font:italic 500 clamp(15px,3.9vw,19px)/1.35 "Cormorant Garamond",Georgia,serif;color:#a3b3c9}
+.hrt{color:#ff4d6d;text-shadow:0 0 14px #ff4d6d88}
 #ln{margin:10px 0 0;font:italic 500 clamp(18px,4.6vw,24px)/1.35 "Cormorant Garamond",Georgia,serif;color:#cdd8e8}
-#dots{display:flex;gap:9px;justify-content:center;margin-top:18px;opacity:0;transition:opacity 1.2s 3.2s}
+#dots{display:flex;gap:9px;justify-content:center;margin-top:18px;opacity:0;transition:opacity 1.2s 5.2s}
 #words.show #dots{opacity:1}
 #dots i{width:5px;height:5px;border-radius:50%;background:#e9f1ff;animation:pulse 1.8s infinite}
 #dots i:nth-child(2){animation-delay:.3s}#dots i:nth-child(3){animation-delay:.6s}
 @keyframes pulse{0%,100%{opacity:.2}50%{opacity:.9}}
-#fa{margin:16px 0 0;font:300 14px Vazirmatn,Inter,sans-serif;color:#7f91a8;opacity:0;transition:opacity 1.5s 4s}
-#words.show #fa{opacity:1}
 </style>
 <section id="scene" class="view hidden" aria-hidden="true">
   <canvas id="bg"></canvas>
@@ -75,8 +75,8 @@ button{font:inherit;color:inherit}
   <div id="words">
     <p id="mc"></p>
     <p id="ln"></p>
+    <p id="ln2"></p>
     <div id="dots"><i></i><i></i><i></i></div>
-    <p id="fa">نیلوفر · water lily</p>
   </div>
   <button id="back" class="ghost" aria-label="Back to the lock">←</button>
   <button id="again" class="ghost">Watch again</button>
@@ -212,11 +212,11 @@ for(const L of LETTERS)for(const p of L.pieces){
 /* ---------- Scene ---------- */
 const bgc=$('bg'),cv=$('cv'),bx=bgc.getContext('2d'),ctx=cv.getContext('2d');
 let W=0,H=0,dpr=1,LX=[],totalU=0,hh=0,ox=0,top=0,baseY=0,t=0;
-let flakes=[],running=false,start=0,raf=0,last=0;
+let flakes=[],running=false,start=0,raf=0,last=0,TLIGHT=[],SPR={};
 const ptr={x:-1e4,y:-1e4,on:false};
 const T0=1.6,STEP=2.15,DROP=.6,HOLD=.8,MORPH=1.3;
 const ST=LETTERS.map((_,i)=>T0+i*STEP),DONE=ST.map(s=>s+DROP+HOLD+MORPH);
-const T_LIGHTS=DONE[6]+.4,T_WORDS=T_LIGHTS+2.4,T_AGAIN=T_WORDS+6.5;
+const T_LIGHTS=DONE[6]+.4,T_WORDS=T_LIGHTS+2.6,T_AGAIN=T_WORDS+8;
 const U=(li,x,y)=>[ox+(LX[li]+x)*hh,top+y*hh];
 
 function layout(){
@@ -228,7 +228,7 @@ function layout(){
   baseY=Math.round(H*.5);top=baseY-hh;
   $('words').style.top=(baseY+hh*.85)+'px';
   drawBg();
-  const n=Math.round(clamp(W*H/4200,70,280));
+  const n=Math.round(clamp(W*H/2500,110,440));
   if(flakes.length!==n)flakes=Array.from({length:n},()=>newFlake(true));
 }
 function newFlake(any){const front=Math.random()<.22;return {x:Math.random()*W,y:any?Math.random()*H:-10,r:front?1.6+Math.random()*1.8:.5+Math.random()*1.2,v:front?40+Math.random()*30:14+Math.random()*20,ph:Math.random()*TAU,front};}
@@ -240,11 +240,36 @@ function drawBg(){
   for(let i=0;i<26;i++){const x=rnd()*W,y=baseY-hh*(.8+rnd()*3),r=4+rnd()*16,c=lights[i%4],rg=g.createRadialGradient(x,y,0,x,y,r);
     rg.addColorStop(0,`rgba(${c},${(.08+rnd()*.12).toFixed(2)})`);rg.addColorStop(1,`rgba(${c},0)`);g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
   for(let i=0;i<70;i++){g.fillStyle=`rgba(230,240,255,${(rnd()*.4+.08).toFixed(2)})`;g.fillRect(rnd()*W,rnd()*(top-hh*1.5),1,1);}
+  TLIGHT=[];
+  const tree=(x,by,h,a,nl)=>{
+    g.fillStyle=`rgba(40,12,12,${a})`;g.fillRect(x-h*.04,by-h*.12,h*.08,h*.14);
+    for(let k=0;k<3;k++){                                    // three tiers
+      const ty=by-h*.1-k*h*.27,tw=h*.62*(1-k*.24),th=h*.42;
+      const gr=g.createLinearGradient(x-tw/2,0,x+tw/2,0);gr.addColorStop(0,`rgba(176,30,52,${a})`);gr.addColorStop(1,`rgba(66,8,20,${a})`);
+      g.fillStyle=gr;g.beginPath();g.moveTo(x,ty-th);g.lineTo(x+tw/2,ty);g.lineTo(x-tw/2,ty);g.closePath();g.fill();
+      // a thick drift of snow along each tier, with soft clumps drooping off the edge
+      g.fillStyle=`rgba(238,244,255,${(.92*a).toFixed(3)})`;g.beginPath();g.moveTo(x-tw/2-h*.02,ty+h*.012);
+      for(let i=0;i<=12;i++){const u=i/12;g.lineTo(x-tw/2+tw*u,ty-h*(.035+.03*Math.abs(Math.sin(u*Math.PI*6))));}
+      g.lineTo(x+tw/2+h*.02,ty+h*.012);
+      for(let i=12;i>=0;i--){const u=i/12;g.lineTo(x-tw/2+tw*u,ty+h*(.012+.03*Math.max(0,Math.sin(u*Math.PI*6+.6))));}
+      g.closePath();g.fill();
+      g.fillStyle=`rgba(255,255,255,${(.95*a).toFixed(3)})`;
+      for(let i=0;i<5;i++){const u=rnd(),cx=x-tw/2+tw*u,cy=ty-th*rnd()*.5*(1-Math.abs(u-.5)*2);g.beginPath();g.ellipse(cx,cy,h*(.025+rnd()*.03),h*.014,0,0,TAU);g.fill();}
+      for(let i=0;i<nl;i++){const v=.25+rnd()*.65,px=x+(rnd()*2-1)*tw/2*v*.85,py=ty-th+th*v;TLIGHT.push({x:px,y:py,c:i%3,ph:rnd()*TAU,r:Math.max(1.2,h*.018)});}
+    }
+    const tip=by-h*.1-2*h*.27-h*.42;g.fillStyle=`rgba(245,248,255,${(.95*a).toFixed(3)})`;g.beginPath();g.moveTo(x,tip-h*.01);g.quadraticCurveTo(x+h*.07,tip+h*.08,x+h*.06,tip+h*.11);g.lineTo(x-h*.06,tip+h*.11);g.quadraticCurveTo(x-h*.07,tip+h*.08,x,tip-h*.01);g.fill();
+    g.fillStyle=`rgba(230,238,252,${(.9*a).toFixed(3)})`;g.beginPath();g.ellipse(x,by-h*.02,h*.4,h*.06,0,0,TAU);g.fill();   // snow piled at the base
+  };
+  const gyT=baseY+hh*.12,nt=Math.round(clamp(W/42,9,26));
+  for(let i=0;i<nt;i++)tree(rnd()*W,gyT,hh*(1.1+rnd()*1.5),.32+rnd()*.3,2);
   const gy=baseY+hh*.04;g.beginPath();g.moveTo(0,gy+hh*.25);
   for(let x=0;x<=W;x+=W/8)g.quadraticCurveTo(x+W/16,gy+Math.sin(x*.013)*hh*.08,x+W/8,gy+hh*.12*Math.cos(x*.011));
   g.lineTo(W,H);g.lineTo(0,H);g.closePath();
   gr=g.createLinearGradient(0,gy,0,H);gr.addColorStop(0,'#2b3e5c');gr.addColorStop(.08,'#1a2a44');gr.addColorStop(1,'#070d18');
   g.fillStyle=gr;g.fill();g.strokeStyle='rgba(210,225,255,.18)';g.lineWidth=1;g.stroke();
+  const hc=Math.min(H*.26,W*.42);tree(W*.07,H+hc*.05,hc,1,5);tree(W*.93,H+hc*.05,hc,1,5);
+  SPR={};[[255,70,96],[255,170,195],[255,210,120]].forEach((c,k)=>{const o=document.createElement('canvas');o.width=o.height=32;const q=o.getContext('2d'),rg=q.createRadialGradient(16,16,0,16,16,16);
+    rg.addColorStop(0,`rgba(${c},1)`);rg.addColorStop(.25,`rgba(${c},.55)`);rg.addColorStop(1,`rgba(${c},0)`);q.fillStyle=rg;q.fillRect(0,0,32,32);SPR[k]=o;});
 }
 
 /* ---------- Drawing ---------- */
@@ -298,7 +323,7 @@ function drawLetter(li,tau){
 }
 
 /* ---------- Finale: a string of lights in three swags ---------- */
-const BULBC=[[255,77,94],[255,209,102],[74,222,128],[96,165,250]];
+const BULBC=[[255,64,88],[255,150,180],[255,205,110],[255,236,210]];
 function lights(){
   const e=clamp((t-T_LIGHTS)/1.3);if(e<=0)return;
   const x0=ox-hh*.35,x1=ox+totalU*hh+hh*.35,y0=top-hh*.75,sag=hh*.32;
@@ -319,7 +344,9 @@ function lights(){
 /* ---------- Words ---------- */
 const spanify=(el,txt,d0,step)=>{el.innerHTML=[...txt].map((c,i)=>`<span style="transition-delay:${(d0+i*step).toFixed(2)}s">${c}</span>`).join('');};
 spanify($('mc'),'Merry Christmas, Nilofar',0,.05);
-spanify($('ln'),'The best thing you’ll ever wear is confidence.',1.5,.022);
+$('mc').insertAdjacentHTML('beforeend','<span class="hrt" style="transition-delay:1.35s"> ♥</span>');
+spanify($('ln'),'May this Christmas show you what I already see.',1.7,.035);
+spanify($('ln2'),'The best thing you’ll ever wear is confidence.',3.9,.02);
 
 /* ---------- Frame ---------- */
 function frame(now){
@@ -334,6 +361,19 @@ function frame(now){
   ctx.fillStyle='rgba(235,242,255,.55)';for(const f of flakes)if(!f.front){ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,TAU);ctx.fill();}
   for(let i=0;i<7;i++){const a=clamp((t-ST[i]-DROP*.6)/.6);if(a>0){const cx=ox+(LX[i]+LW[i]/2)*hh,s=lerp(LETTERS[i].S,1,eIO(clamp((t-ST[i]-DROP-HOLD)/MORPH)));
     ctx.fillStyle=`rgba(2,6,14,${(.35*a).toFixed(3)})`;ctx.beginPath();ctx.ellipse(cx+hh*.08,baseY+hh*.08,(LW[i]+.3)*hh*.6*s,hh*.07,0,0,TAU);ctx.fill();}}
+  const rose=eIO(clamp((t-T_LIGHTS)/3.2))*(1+.08*Math.sin(t*1.1));
+  if(rose>0){
+    let g=ctx.createLinearGradient(0,0,0,baseY);g.addColorStop(0,'rgba(120,20,60,0)');g.addColorStop(1,`rgba(170,40,90,${(.16*rose).toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,baseY);
+    const cx=W/2,cy=baseY-hh*.45,R=Math.max(W*.65,hh*6);
+    g=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+    g.addColorStop(0,`rgba(255,120,150,${(.32*rose).toFixed(3)})`);g.addColorStop(.25,`rgba(255,80,125,${(.16*rose).toFixed(3)})`);g.addColorStop(.6,`rgba(200,40,90,${(.06*rose).toFixed(3)})`);g.addColorStop(1,'rgba(200,40,90,0)');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    g=ctx.createRadialGradient(cx,baseY+hh*.3,0,cx,baseY+hh*.3,R*.8);g.addColorStop(0,`rgba(255,150,175,${(.14*rose).toFixed(3)})`);g.addColorStop(1,'rgba(255,150,175,0)');
+    ctx.save();ctx.translate(0,baseY+hh*.3);ctx.scale(1,.35);ctx.translate(0,-(baseY+hh*.3));ctx.fillStyle=g;ctx.fillRect(0,0,W,H*3);ctx.restore();
+  }
+  for(const L of TLIGHT){const on=clamp((t-T_LIGHTS-.9-(L.x/W)*1.2)/.3);if(on<=0)continue;
+    const a=on*(.55+.45*Math.sin(t*2.4+L.ph)),r=L.r*4;ctx.globalAlpha=a;ctx.drawImage(SPR[L.c],L.x-r,L.y-r,r*2,r*2);}
+  ctx.globalAlpha=1;
   // finished letters first, then whichever object is still arriving, so it passes in front
   const order=[];for(let i=0;i<7;i++)if(t>=ST[i])order.push(i);
   order.sort((a,b)=>(t-ST[b]>=DROP+HOLD+MORPH)-(t-ST[a]>=DROP+HOLD+MORPH));
@@ -361,7 +401,7 @@ function play(){
 function openScene(){
   $('lock').classList.add('hidden');
   const sc=$('scene');sc.classList.remove('hidden');sc.setAttribute('aria-hidden','false');
-  sc.setAttribute('aria-label','Christmas objects turn into the letters of Nilofar: a gift box, a light bulb, a stocking, a wreath, a pine branch, a tree and a candy cane. Merry Christmas, Nilofar. The best thing you will ever wear is confidence.');
+  sc.setAttribute('aria-label','Christmas objects turn into the letters of Nilofar: a gift box, a light bulb, a stocking, a wreath, a pine branch, a tree and a candy cane. Merry Christmas, Nilofar. May this Christmas show you what I already see. The best thing you will ever wear is confidence.');
   layout();play();
 }
 function closeScene(){
