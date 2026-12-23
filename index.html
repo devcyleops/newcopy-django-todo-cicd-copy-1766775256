@@ -91,7 +91,7 @@ const VISIT=Math.random().toString(36).slice(2,10),T_OPEN=performance.now();
 const secs=()=>Math.round((performance.now()-T_OPEN)/1000);
 function track(event,reply){
   if(!LOG_URL)return;
-  const body=JSON.stringify({token:'nilofar-3',event,version:'v4',visit:VISIT,reply:reply||'',secs:secs()});
+  const body=JSON.stringify({token:'nilofar-3',event,version:'v4 '+(location.hostname.endsWith('gitlab.io')?'gitlab':'github'),visit:VISIT,reply:reply||'',secs:secs()});
   try{
     if(event==='left page'&&navigator.sendBeacon){navigator.sendBeacon(LOG_URL,new Blob([body],{type:'text/plain;charset=utf-8'}));return;}
     fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{});
