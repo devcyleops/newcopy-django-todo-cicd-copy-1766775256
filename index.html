@@ -84,7 +84,15 @@ button{font:inherit;color:inherit}
 
 <script>
 {
-const SECRET=3;   // "3", "03", "003" all open it
+const SECRET=3;
+// Paste the Apps Script web app URL here to turn on logging. Left empty, nothing is sent.
+const LOG_URL='';
+const VISIT=Math.random().toString(36).slice(2,10);
+function track(event,reply){
+  if(!LOG_URL)return;
+  try{fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:'nilofar-3',event,version:'v4',visit:VISIT,reply:reply||''})}).catch(()=>{});}catch(e){}
+}
+track('opened');   // "3", "03", "003" all open it
 
 const $=id=>document.getElementById(id);
 const lerp=(a,b,u)=>a+(b-a)*u, clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
@@ -104,8 +112,8 @@ function press(k){
 }
 function submit(){
   if(!entry){msg.textContent='Type a number first';return;}
-  if(parseInt(entry,10)===SECRET){display.classList.add('ok');setTimeout(openScene,500);}
-  else{void display.offsetWidth;display.classList.add('err');msg.textContent='Not quite. Try again.';setTimeout(()=>{entry='';render();},700);}
+  if(parseInt(entry,10)===SECRET){display.classList.add('ok');track('unlocked');setTimeout(openScene,500);}
+  else{void display.offsetWidth;display.classList.add('err');track('wrong number');msg.textContent='Not quite. Try again.';setTimeout(()=>{entry='';render();},700);}
 }
 pad.addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k);});
 addEventListener('keydown',e=>{
@@ -381,7 +389,7 @@ function frame(now){
   lights();
   ctx.fillStyle='rgba(240,246,255,.8)';for(const f of flakes)if(f.front){ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,TAU);ctx.fill();}
   if(t>T_WORDS&&!$('words').classList.contains('show'))$('words').classList.add('show');
-  if(t>T_AGAIN)$('again').classList.add('show');
+  if(t>T_AGAIN&&!$('again').classList.contains('show')){$('again').classList.add('show');track('watched to end');}
   raf=requestAnimationFrame(frame);
 }
 
@@ -410,7 +418,7 @@ function closeScene(){
   $('lock').classList.remove('hidden');entry='';render();
 }
 $('back').addEventListener('click',closeScene);
-$('again').addEventListener('click',play);
+$('again').addEventListener('click',()=>{track('replayed');play();});
 let rt;addEventListener('resize',()=>{if(!running)return;clearTimeout(rt);rt=setTimeout(layout,200);});
 }
 </script>
