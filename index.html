@@ -87,12 +87,22 @@ button{font:inherit;color:inherit}
 const SECRET=3;
 // Paste the Apps Script web app URL here to turn on logging. Left empty, nothing is sent.
 const LOG_URL='https://script.google.com/macros/s/AKfycbyKiV_ZOzeQ1RCLYj4limBGCGkqB3oEmk2NC7KaYoK0sK1MnsOQrVwg1k1cqeHOrmG5/exec';
-const VISIT=Math.random().toString(36).slice(2,10);
+const VISIT=Math.random().toString(36).slice(2,10),T_OPEN=performance.now();
+const secs=()=>Math.round((performance.now()-T_OPEN)/1000);
 function track(event,reply){
   if(!LOG_URL)return;
-  try{fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:'nilofar-3',event,version:'v4',visit:VISIT,reply:reply||''})}).catch(()=>{});}catch(e){}
+  const body=JSON.stringify({token:'nilofar-3',event,version:'v4',visit:VISIT,reply:reply||'',secs:secs()});
+  try{
+    if(event==='left page'&&navigator.sendBeacon){navigator.sendBeacon(LOG_URL,new Blob([body],{type:'text/plain;charset=utf-8'}));return;}
+    fetch(LOG_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{});
+  }catch(e){}
 }
-track('opened');   // "3", "03", "003" all open it
+track('opened');
+// total time on the page, sent when it is closed or switched away from
+let leftSent=false;
+const leave=()=>{if(leftSent)return;leftSent=true;track('left page');};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')leave();else leftSent=false;});
+addEventListener('pagehide',leave);   // "3", "03", "003" all open it
 
 const $=id=>document.getElementById(id);
 const lerp=(a,b,u)=>a+(b-a)*u, clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
